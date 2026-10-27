@@ -25,6 +25,7 @@ import {
   Icon,
   Input,
   Loading,
+  RichText,
   Row,
   Screen,
   Txt,
@@ -70,9 +71,7 @@ export default function LessonReader() {
       <Row style={{ justifyContent: 'flex-end' }}>
         <SaveToggle lessonId={lesson.id} saved={lesson.saved} />
       </Row>
-      <Txt variant="body" c={color.inkSecondary}>
-        {lesson.summary}
-      </Txt>
+      <RichText>{lesson.summary}</RichText>
       {lesson.sections.map((section) => (
         <SectionCard
           key={section.id}
@@ -97,9 +96,7 @@ function AdaptationNote({ label, body }: { label: string; body: string }) {
           MELDA - {label}
         </Txt>
       </Row>
-      <Txt variant="body" c={color.inkSecondary} style={{ marginTop: sp.xs }}>
-        {body}
-      </Txt>
+      <RichText style={{ marginTop: sp.xs }}>{body}</RichText>
     </Card>
   );
 }
@@ -147,9 +144,7 @@ function SectionCard(props: { section: LessonSection; lessonId: string; saved: A
       <Txt variant="h3" style={{ marginTop: sp.sm }}>
         {section.title}
       </Txt>
-      <Txt variant="body" c={color.inkSecondary} style={{ marginTop: sp.xs }}>
-        {section.body}
-      </Txt>
+      <RichText style={{ marginTop: sp.xs }}>{section.body}</RichText>
 
       {saved.map((a) => (
         <AdaptationNote key={a.id} label={adaptationLabel[a.mode] ?? a.mode} body={a.body} />
@@ -283,9 +278,7 @@ function StudyWithMelda({ lessonId }: { lessonId: string }) {
                 MELDA
               </Txt>
             </Row>
-            <Txt variant="body" c={color.inkSecondary}>
-              {turn.answer}
-            </Txt>
+            <RichText>{turn.answer}</RichText>
           </Card>
         </View>
       ))}
