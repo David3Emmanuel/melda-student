@@ -1,19 +1,13 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
-import { SvgXml } from 'react-native-svg';
-import {
-  Button,
-  Card,
-  Input,
-  LOGIN_MOTIF_XML,
-  Screen,
-  Txt,
-  Wordmark,
-} from 'melda-shared/ui/components';
+import { Button, Card, Input, Screen, Txt, Wordmark } from 'melda-shared/ui/components';
 import { color, sp, weight } from 'melda-shared/ui/tokens';
 import { api, ApiError } from '../src/api/client';
 import { useSession } from '../src/state/store';
+
+const DEMO_EMAIL = __DEV__ ? 's1@melda.africa' : '';
+const DEMO_PASSWORD = __DEV__ ? 'melda' : '';
 
 // The front door of the student app. Sign in with an existing account, or create
 // one (production is seeded with nothing). A live session skips straight through;
@@ -26,10 +20,10 @@ export default function Login() {
 
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [name, setName] = useState('');
-  // Prefilled with the backend's seeded demo student so a reviewer signs in with
-  // one tap. Student logins are <id>@melda.africa; see melda-backend's seed.
-  const [email, setEmail] = useState('s1@melda.africa');
-  const [password, setPassword] = useState('melda');
+  // Prefilled with the backend's seeded demo student so a developer signs in with
+  // one tap. Dev builds only: production has no demo accounts. Student logins are <id>@melda.africa; see melda-backend's seed.
+  const [email, setEmail] = useState(DEMO_EMAIL);
+  const [password, setPassword] = useState(DEMO_PASSWORD);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -43,8 +37,8 @@ export default function Login() {
       setPassword('');
     } else {
       setMode('in');
-      setEmail('s1@melda.africa');
-      setPassword('melda');
+      setEmail(DEMO_EMAIL);
+      setPassword(DEMO_PASSWORD);
     }
   };
 
@@ -126,7 +120,7 @@ export default function Login() {
           title={mode === 'in' ? 'Sign in' : 'Create account'}
           icon="next"
           loading={busy}
-          disabled={mode === 'up' && (!name.trim() || !email.trim() || !password)}
+          disabled={!email.trim() || !password || (mode === 'up' && !name.trim())}
           onPress={submit}
         />
         <Pressable onPress={switchMode} accessibilityRole="button">
@@ -138,9 +132,6 @@ export default function Login() {
       <Txt variant="tiny" c={color.inkMuted} center>
         Teachers plan and review in the MELDA teacher app.
       </Txt>
-      <View style={{ alignItems: 'center', paddingTop: sp.md }}>
-        <SvgXml xml={LOGIN_MOTIF_XML} width={150} height={86} opacity={0.18} />
-      </View>
     </Screen>
   );
 }
