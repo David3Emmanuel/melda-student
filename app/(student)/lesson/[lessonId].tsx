@@ -16,6 +16,8 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import type { Adaptation, LessonSection } from 'melda-shared';
 import { api } from '../../../src/api/client';
 import { useApi } from '../../../src/api/useApi';
+import { NextStep } from '../../../src/components/NextStep';
+import { loadRecord, saveRecord } from '../../../src/state/deviceStore';
 import { appendTurn, loadHistory, saveHistory, type AskTurn } from '../../../src/state/askHistory';
 import {
   Badge,
@@ -52,7 +54,7 @@ export default function LessonReader() {
     );
   }
 
-  if (error || !lesson) {
+  if (!lesson) {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Lesson' }} />
@@ -68,6 +70,11 @@ export default function LessonReader() {
   return (
     <Screen>
       <Stack.Screen options={{ title: lesson.title }} />
+      {error ? (
+        <Txt variant="small" c={color.warnInk}>
+          Couldn&apos;t refresh. Showing the lesson as you last loaded it.
+        </Txt>
+      ) : null}
       <Row style={{ justifyContent: 'flex-end' }}>
         <SaveToggle lessonId={lesson.id} saved={lesson.saved} />
       </Row>
@@ -81,6 +88,7 @@ export default function LessonReader() {
         />
       ))}
       <StudyWithMelda lessonId={lesson.id} />
+      <NextStep lessonId={lesson.id} />
     </Screen>
   );
 }
@@ -101,41 +109,68 @@ function AdaptationNote({ label, body }: { label: string; body: string }) {
   );
 }
 
+interface Help {
+  answer: string | null;
+  /** The teacher has been signalled about this section. */
+  told: boolean;
+}
+
 function SectionCard(props: { section: LessonSection; lessonId: string; saved: Adaptation[] }) {
   const { section, lessonId, saved } = props;
-  const [answer, setAnswer] = useState<string | null>(null);
+  const [help, setHelp] = useState<Help>({ answer: null, told: false });
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
 
-  // One tap does both halves of "I don't get this": fire the REQUEST_SIMPLER
-  // signal the teacher's dashboard triages, AND get an instant section-grounded
-  // answer back, so the student is never left with nothing while the teacher
-  // (with MELDA) prepares a durable adaptation. The button's own spinner is the
-  // "MELDA is explaining..." state.
+  // The help already given survives a reload, and so does "the teacher knows":
+  // a section is only ever flagged once, or retries would inflate the struggle data.
+  useEffect(() => {
+    let alive = true;
+    void loadRecord<Help>('help', section.id).then((saved) => {
+      if (alive && saved) setHelp(saved);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [section.id]);
+
+  // One tap does both halves of "I don't get this": flag the section to the
+  // teacher AND get an instant section-grounded answer. They succeed or fail
+  // separately, so a retry only repeats the half that did not land.
   const askForHelp = async () => {
     setBusy(true);
     setFailed(null);
-    try {
-      const [, { answer: a }] = await Promise.all([
-        api.recordSignal({
-          type: 'REQUEST_SIMPLER',
-          conceptId: section.conceptId,
-          lessonId,
-          sectionId: section.id,
-          note: `Asked for a simpler take on "${section.title}"`,
-        }),
-        api.askMelda({
-          lessonId,
-          sectionId: section.id,
-          question: `Can you explain "${section.title}" more simply?`,
-        }),
-      ]);
-      setAnswer(a);
-    } catch (e) {
-      setFailed(e instanceof Error ? e.message : 'Could not reach MELDA. Try again.');
-    } finally {
-      setBusy(false);
+    const [told, answered] = await Promise.allSettled([
+      help.told
+        ? Promise.resolve()
+        : api.recordSignal({
+            type: 'REQUEST_SIMPLER',
+            conceptId: section.conceptId,
+            lessonId,
+            sectionId: section.id,
+            note: `Asked for a simpler take on "${section.title}"`,
+          }),
+      help.answer !== null
+        ? Promise.resolve({ answer: help.answer })
+        : api.askMelda({
+            lessonId,
+            sectionId: section.id,
+            question: `Can you explain "${section.title}" more simply?`,
+          }),
+    ]);
+    const next: Help = {
+      told: told.status === 'fulfilled',
+      answer: answered.status === 'fulfilled' ? answered.value.answer : null,
+    };
+    setHelp(next);
+    saveRecord('help', section.id, next);
+    if (answered.status === 'rejected') {
+      setFailed(
+        answered.reason instanceof Error
+          ? answered.reason.message
+          : 'Could not reach MELDA. Try again.',
+      );
     }
+    setBusy(false);
   };
 
   return (
@@ -150,19 +185,20 @@ function SectionCard(props: { section: LessonSection; lessonId: string; saved: A
         <AdaptationNote key={a.id} label={adaptationLabel[a.mode] ?? a.mode} body={a.body} />
       ))}
 
-      {answer ? (
-        <>
-          <AdaptationNote label={adaptationLabel.simpler} body={answer} />
-          <Row gap={sp.xs} style={{ marginTop: sp.md, alignItems: 'flex-start' }}>
-            <Icon name="check" size={16} color={color.accentInk} />
-            <Txt variant="small" c={color.accentInk} style={{ flex: 1 }}>
-              MELDA let your teacher know. A simpler explanation will show up here.
-            </Txt>
-          </Row>
-        </>
-      ) : (
+      {help.answer !== null ? (
+        <AdaptationNote label={adaptationLabel.simpler} body={help.answer} />
+      ) : null}
+      {help.told ? (
+        <Row gap={sp.xs} style={{ marginTop: sp.md, alignItems: 'flex-start' }}>
+          <Icon name="check" size={16} color={color.accentInk} />
+          <Txt variant="small" c={color.accentInk} style={{ flex: 1 }}>
+            MELDA let your teacher know you found this hard.
+          </Txt>
+        </Row>
+      ) : null}
+      {help.answer === null || !help.told ? (
         <Button
-          title="I don't get this"
+          title={help.answer !== null ? 'Tell my teacher' : "I don't get this"}
           icon="question"
           variant="secondary"
           size="sm"
@@ -170,7 +206,7 @@ function SectionCard(props: { section: LessonSection; lessonId: string; saved: A
           style={{ marginTop: sp.md }}
           onPress={askForHelp}
         />
-      )}
+      ) : null}
       {failed ? (
         <Txt variant="small" c={color.struggle} style={{ marginTop: sp.sm }}>
           {failed}
