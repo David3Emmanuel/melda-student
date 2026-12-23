@@ -51,17 +51,26 @@ export class ApiError extends Error {
   }
 }
 
+const OFFLINE_MESSAGE = "Can't connect to MELDA right now. Check your connection and try again.";
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    method,
-    headers: {
-      ...(body !== undefined ? { 'content-type': 'application/json' } : null),
-      ...(authToken ? { authorization: `Bearer ${authToken}` } : null),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  const payload = text ? JSON.parse(text) : null;
+  let res: Response;
+  let payload: unknown;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      method,
+      headers: {
+        ...(body !== undefined ? { 'content-type': 'application/json' } : null),
+        ...(authToken ? { authorization: `Bearer ${authToken}` } : null),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    payload = text ? JSON.parse(text) : null;
+  } catch {
+    // No connection, or a proxy's HTML error page: neither message is one to show.
+    throw new ApiError(0, OFFLINE_MESSAGE);
+  }
   if (!res.ok) {
     if (res.status === 401) onUnauthorized?.();
     const message =
