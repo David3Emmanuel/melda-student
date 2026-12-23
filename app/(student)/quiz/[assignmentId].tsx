@@ -3,25 +3,29 @@
 // picks answers, submits, and the backend returns their score plus the concepts
 // to re-study ("topics to review" - names only, the key never leaves the
 // server). A submitted review opens straight to that score with the option to
-// try again, and an in-progress paper is guarded against a fat-fingered back.
+// try again. Answers in progress are kept on the device as they are picked, so
+// leaving, refreshing or losing connection never costs a student their work.
 //
 // Deliberate simplification: still no per-question right/wrong breakdown. The
 // client never sees the key, so it has nothing to mark against; the topics hint
 // is the answer-independent view of what went wrong.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import type { Question, Selections } from 'melda-shared';
 import { api, ApiError } from '../../../src/api/client';
 import { useApi } from '../../../src/api/useApi';
-import { useUnsavedGuard } from '../../../src/hooks/useUnsavedGuard';
+import { plainText } from '../../../src/plainText';
+import { clearRecord, loadRecord, saveRecord } from '../../../src/state/deviceStore';
 import {
   Badge,
   Button,
   Card,
   ErrorState,
   Loading,
+  type PressState,
+  RichText,
   Row,
   Screen,
   StatTile,
@@ -49,16 +53,34 @@ export default function Quiz() {
   const [retaking, setRetaking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [restored, setRestored] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void loadRecord<Selections>('quiz', assignmentId).then((draft) => {
+      if (!alive || !draft || Object.keys(draft).length === 0) return;
+      // Anything tapped while the draft was loading wins over the draft.
+      setSelections((now) => ({ ...draft, ...now }));
+      setRetaking(true);
+      setRestored(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [assignmentId]);
+
+  const select = (questionId: string, choiceIndex: number) => {
+    const next = { ...selections, [questionId]: choiceIndex };
+    setSelections(next);
+    saveRecord('quiz', assignmentId, next);
+  };
 
   // The score to display: the one just earned, or the stored one for an
   // already-submitted paper (unless the student chose to retake).
   const shownScore =
     localScore ?? (data?.assignment.submitted && !retaking ? data.assignment.scorePct : null);
 
-  // Unsaved-guard while the student has answered something they haven't
-  // submitted (a fresh unanswered paper and the result view are free to leave).
   const answerable = data?.assignment.assignment.questions.filter((q) => q.choices?.length) ?? [];
-  useUnsavedGuard(shownScore === null && answerable.some((q) => selections[q.id] !== undefined));
 
   if (loading && !data) {
     return (
@@ -69,7 +91,7 @@ export default function Quiz() {
     );
   }
 
-  if (error || !data) {
+  if (!data) {
     return (
       <Screen>
         <Stack.Screen options={{ title: 'Review' }} />
@@ -93,6 +115,8 @@ export default function Quiz() {
       setLocalScore(res.scorePct);
       setLocalTopics(res.topicsToReview);
       setRetaking(false);
+      setRestored(false);
+      clearRecord('quiz', assignmentId);
     } catch (e) {
       setFailed(
         e instanceof ApiError
@@ -163,6 +187,7 @@ export default function Quiz() {
     );
   }
 
+  const previousScore = lastScore ?? (retaking ? student.scorePct : null);
   const allAnswered = answerable.every((q) => selections[q.id] !== undefined);
 
   return (
@@ -185,9 +210,20 @@ export default function Quiz() {
           </Txt>
         </Pressable>
       ) : null}
-      {lastScore !== null ? (
+      {previousScore !== null ? (
         <Txt variant="small" c={color.inkMuted}>
-          Your last score was {lastScore}%.
+          Your last score was {previousScore}%.
+        </Txt>
+      ) : null}
+
+      {restored ? (
+        <Txt variant="small" c={color.okInk}>
+          We kept the answers you had already picked.
+        </Txt>
+      ) : null}
+      {error ? (
+        <Txt variant="small" c={color.warnInk}>
+          You seem to be offline. Your answers are safe on this device.
         </Txt>
       ) : null}
 
@@ -197,7 +233,7 @@ export default function Quiz() {
           q={q}
           index={i}
           selected={selections[q.id]}
-          onSelect={(ci) => setSelections((prev) => ({ ...prev, [q.id]: ci }))}
+          onSelect={(ci) => select(q.id, ci)}
         />
       ))}
 
@@ -240,9 +276,9 @@ function QuestionCard(props: {
       >
         Question {index + 1}
       </Txt>
-      <Txt variant="h3" nativeID={`q-${q.id}-prompt`} style={{ marginTop: sp.xs }}>
-        {q.prompt}
-      </Txt>
+      <View nativeID={`q-${q.id}-prompt`} style={{ marginTop: sp.xs }}>
+        {isPlain(q.prompt) ? <Txt variant="h3">{q.prompt}</Txt> : <RichText>{q.prompt}</RichText>}
+      </View>
       {q.choices?.length ? (
         // The choices of one question are a radiogroup named by its prompt, and
         // each choice carries aria-checked (react-native-web drops the legacy
@@ -273,16 +309,20 @@ function QuestionCard(props: {
   );
 }
 
+// Most prompts and choices are plain prose and keep their own text style; only
+// ones that carry Markdown or LaTeX go through the rich renderer.
+const isPlain = (text: string) => plainText(text) === text.trim();
+
 function Choice(props: { label: string; selected: boolean; onPress: () => void }) {
   const { label, selected, onPress } = props;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityLabel={label}
+      accessibilityLabel={plainText(label)}
       aria-checked={selected}
       accessibilityState={{ checked: selected }}
-      style={{
+      style={({ focused }: PressState) => ({
         flexDirection: 'row',
         alignItems: 'center',
         gap: sp.md,
@@ -292,7 +332,8 @@ function Choice(props: { label: string; selected: boolean; onPress: () => void }
         borderRadius: radius.md,
         paddingVertical: sp.md,
         paddingHorizontal: sp.md,
-      }}
+        boxShadow: focused ? `0 0 0 2px ${color.accent}` : undefined,
+      })}
     >
       <View
         style={{
@@ -316,9 +357,13 @@ function Choice(props: { label: string; selected: boolean; onPress: () => void }
           />
         ) : null}
       </View>
-      <Txt variant="body" c={selected ? color.accentInk : color.ink} style={{ flex: 1 }}>
-        {label}
-      </Txt>
+      {isPlain(label) ? (
+        <Txt variant="body" c={selected ? color.accentInk : color.ink} style={{ flex: 1 }}>
+          {label}
+        </Txt>
+      ) : (
+        <RichText style={{ flex: 1 }}>{label}</RichText>
+      )}
     </Pressable>
   );
 }
