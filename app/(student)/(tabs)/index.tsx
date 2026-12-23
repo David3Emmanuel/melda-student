@@ -67,9 +67,7 @@ export default function StudentHome() {
             // Most urgent first: a due-today or overdue review leads (earliest
             // dueAt sorts to the top), so a closed review never buries a live one.
             [...data.assignments]
-              .sort(
-                (a, b) => Date.parse(a.assignment.dueAt) - Date.parse(b.assignment.dueAt),
-              )
+              .sort((a, b) => Date.parse(a.assignment.dueAt) - Date.parse(b.assignment.dueAt))
               .map(({ assignment, submitted, scorePct }) => {
                 const due = dueLabel(assignment.dueAt);
                 return (
