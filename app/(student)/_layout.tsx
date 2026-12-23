@@ -1,6 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
 import { useSession } from '../../src/state/store';
-import { color, weight } from 'melda-shared/ui/tokens';
+import { color, headingFamily } from 'melda-shared/ui/tokens';
 
 // A lesson or quiz opened directly (a link, a refresh) still gets Home beneath it,
 // so its header has a back button.
@@ -22,7 +22,7 @@ export default function StudentStack() {
         headerStyle: { backgroundColor: color.appBg },
         headerShadowVisible: false,
         headerTintColor: color.accent,
-        headerTitleStyle: { color: color.ink, fontWeight: weight.semibold },
+        headerTitleStyle: { color: color.ink, fontFamily: headingFamily },
         contentStyle: { backgroundColor: color.appBg },
       }}
     >
