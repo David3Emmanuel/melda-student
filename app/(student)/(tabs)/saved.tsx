@@ -5,7 +5,7 @@
 
 import { api } from '../../../src/api/client';
 import { useApi } from '../../../src/api/useApi';
-import { LessonCard } from '../../../src/components/LessonCard';
+import { LessonGrid } from '../../../src/components/LessonCard';
 import { EmptyState, ErrorState, Loading, Screen, Txt } from 'melda-shared/ui/components';
 import { color } from 'melda-shared/ui/tokens';
 
@@ -33,7 +33,7 @@ export default function SavedLessons() {
             art="saved"
           />
         ) : (
-          data.map((l) => <LessonCard key={l.id} lesson={l} />)
+          <LessonGrid lessons={data} />
         )
       ) : null}
     </Screen>

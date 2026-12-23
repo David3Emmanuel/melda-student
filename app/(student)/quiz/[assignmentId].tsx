@@ -28,7 +28,7 @@ import {
   RichText,
   Row,
   Screen,
-  StatTile,
+  ScoreRing,
   Txt,
 } from 'melda-shared/ui/components';
 import { color, masteryTone, radius, sp, weight } from 'melda-shared/ui/tokens';
@@ -137,7 +137,6 @@ export default function Quiz() {
   };
 
   if (shownScore !== null) {
-    const mastery = masteryTone(shownScore);
     // Fresh submissions carry their topics in the response; a stored paper
     // carries them on the assignment read (server-computed, so re-opening a
     // result screen never leaks the key either).
@@ -146,19 +145,31 @@ export default function Quiz() {
     return (
       <Screen>
         <Stack.Screen options={{ title: assignment.title }} />
-        <StatTile
-          label="Your score"
-          value={`${shownScore}%`}
-          tone={mastery.tone}
-          caption={mastery.label}
-        />
-        <Txt variant="body" c={color.inkSecondary}>
-          {shownScore >= 75
-            ? 'Great work. You have this one down.'
-            : shownScore >= 50
-              ? 'Good start. Try it again to lock it in.'
-              : "That's okay. Give it another go, and tell your teacher which parts are hard."}
-        </Txt>
+        <Card
+          style={{
+            alignItems: 'center',
+            gap: sp.sm,
+            paddingBottom: sp.xxl,
+            borderRadius: radius.xl,
+            backgroundColor: color.accent,
+          }}
+        >
+          <ScoreRing
+            score={shownScore}
+            label={masteryTone(shownScore).label}
+            celebrate={shownScore >= 75}
+          />
+          <Txt variant="h1" c={color.inkInverse} center>
+            {shownScore >= 75 ? 'Great work' : shownScore >= 50 ? 'Good start' : "That's okay"}
+          </Txt>
+          <Txt c={color.inkInverse} center>
+            {shownScore >= 75
+              ? 'You have this one down.'
+              : shownScore >= 50
+                ? 'Try it again to lock it in.'
+                : 'Give it another go, and tell your teacher which parts are hard.'}
+          </Txt>
+        </Card>
         {topics.length ? (
           <Card>
             <Txt variant="small" w={weight.semibold}>
@@ -177,12 +188,8 @@ export default function Quiz() {
         <Txt variant="tiny" c={color.inkMuted}>
           MELDA shares how the whole class did with your teacher.
         </Txt>
+        <Button title="Back to my work" onPress={() => router.replace('/(student)')} />
         <Button title="Try again" icon="refresh" variant="secondary" onPress={retake} />
-        <Button
-          title="Back to my work"
-          variant="ghost"
-          onPress={() => router.replace('/(student)')}
-        />
       </Screen>
     );
   }
