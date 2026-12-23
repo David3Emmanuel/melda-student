@@ -36,8 +36,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2
       melda-shared:
-        specifier: github:David3Emmanuel/melda-shared#v0.7.9
-        version: https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/512c4e6878c27140e310cb78af35213cd1402d07(mathjax-full@3.2.2)(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.1(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0)
+        specifier: github:David3Emmanuel/melda-shared#v0.8.0
+        version: https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/6163543a19e2d2bcf725e1e95cf1ca6e5e429a2c(mathjax-full@3.2.2)(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.1(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0)
       react:
         specifier: 19.1.0
         version: 19.1.0
@@ -2022,6 +2022,7 @@ packages:
 
   fontfaceobserver@2.3.0:
     resolution: {integrity: sha512-6FPvD/IVyT4ZlNe7Wcn5Fb/4ChigpucKYSvD6a+0iMoLn2inpo711eyIcKjmDtE5XNcgAkSH9uN/nfAeZzHEfg==}
+    deprecated: No longer maintained. All modern browsers support the CSS Font Loading API (document.fonts and FontFace); use that instead.
 
   freeport-async@2.0.0:
     resolution: {integrity: sha512-K7od3Uw45AJg00XUmy15+Hae2hOcgKcmN3/EF6Y7i01O0gaqiRx8sUSpsb9+BRNL8RPBrhzPsVfy8q9ADlJuWQ==}
@@ -2065,6 +2066,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -2385,9 +2387,9 @@ packages:
   mdn-data@2.0.14:
     resolution: {integrity: sha512-dn6wd0uw5GsdswPFfsgMp5NSB0/aDe6fK94YJV/AJDYXL6HVLWBsxeq7js7Ad+mU2K9LAlwpk6kN2D5mwCPVow==}
 
-  melda-shared@https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/512c4e6878c27140e310cb78af35213cd1402d07:
-    resolution: {tarball: https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/512c4e6878c27140e310cb78af35213cd1402d07}
-    version: 0.7.9
+  melda-shared@https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/6163543a19e2d2bcf725e1e95cf1ca6e5e429a2c:
+    resolution: {tarball: https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/6163543a19e2d2bcf725e1e95cf1ca6e5e429a2c}
+    version: 0.8.0
     peerDependencies:
       mathjax-full: '>=3.2'
       react: '>=19'
@@ -6168,7 +6170,7 @@ snapshots:
 
   mdn-data@2.0.14: {}
 
-  melda-shared@https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/512c4e6878c27140e310cb78af35213cd1402d07(mathjax-full@3.2.2)(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.1(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0):
+  melda-shared@https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/6163543a19e2d2bcf725e1e95cf1ca6e5e429a2c(mathjax-full@3.2.2)(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.1(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0):
     optionalDependencies:
       mathjax-full: 3.2.2
       react: 19.1.0
