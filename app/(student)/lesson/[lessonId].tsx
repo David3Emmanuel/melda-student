@@ -282,7 +282,7 @@ function StudyWithMelda({ lessonId }: { lessonId: string }) {
       const next = appendTurn(history, { question: q, answer });
       setHistory(next);
       setQuestion('');
-      void saveHistory(lessonId, next);
+      saveHistory(lessonId, next);
     } catch (e) {
       setFailed(e instanceof Error ? e.message : 'Could not reach MELDA. Try again.');
     } finally {
