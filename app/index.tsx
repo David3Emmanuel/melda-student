@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
-import { Button, Card, Input, Screen, Txt, Wordmark } from 'melda-shared/ui/components';
-import { color, sp, weight } from 'melda-shared/ui/tokens';
+import { StatusBar } from 'expo-status-bar';
+import { AuthLayout, Button, Input, Tabs, Txt } from 'melda-shared/ui/components';
+import { color, sp } from 'melda-shared/ui/tokens';
 import { api, ApiError } from '../src/api/client';
 import { useSession } from '../src/state/store';
 
@@ -18,6 +19,7 @@ export default function Login() {
   const signOut = useSession((s) => s.signOut);
   const router = useRouter();
 
+  const wide = useWindowDimensions().width >= 900;
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [name, setName] = useState('');
   // Prefilled with the backend's seeded demo student so a developer signs in with
@@ -29,20 +31,25 @@ export default function Login() {
 
   if (token) return <Redirect href="/(student)" />;
 
-  const switchMode = () => {
+  const switchMode = (next: 'in' | 'up') => {
+    if (next === mode) return;
+    setMode(next);
     setError(null);
-    if (mode === 'in') {
-      setMode('up');
+    // Keep what was typed; only the dev-build demo login is swapped out and back.
+    if (next === 'up' && email === DEMO_EMAIL) {
       setEmail('');
       setPassword('');
-    } else {
-      setMode('in');
+    } else if (next === 'in' && !email) {
       setEmail(DEMO_EMAIL);
       setPassword(DEMO_PASSWORD);
     }
   };
 
+  const ready = !!email.trim() && !!password && (mode === 'in' || !!name.trim());
+
   const submit = async () => {
+    // The keyboard's return key gets here without the button's disabled state.
+    if (!ready || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -61,7 +68,9 @@ export default function Login() {
       signOut();
       setError(
         e instanceof ApiError
-          ? e.message
+          ? mode === 'in' && e.status === 401
+            ? "That email and password don't match. Check them and try again."
+            : e.message
           : "Can't connect to MELDA right now. Check your connection and try again.",
       );
     } finally {
@@ -70,15 +79,34 @@ export default function Login() {
   };
 
   return (
-    <Screen>
-      <View style={{ alignItems: 'center', gap: sp.xs }}>
-        <Wordmark width={176} />
-        <Txt variant="small" c={color.inkMuted}>
-          Your learning companion
-        </Txt>
-      </View>
-      <Card style={{ gap: sp.md }}>
-        <Txt variant="h3">{mode === 'in' ? 'Student sign in' : 'Create a student account'}</Txt>
+    <AuthLayout
+      headline="Get unstuck, one idea at a time"
+      points={[
+        'Read the lessons your teacher shares.',
+        'Ask MELDA to explain any part another way.',
+        'Take short reviews and see what to go over.',
+      ]}
+      footer="Teaching a class? Use the MELDA teacher app."
+    >
+      <StatusBar style={wide ? 'dark' : 'light'} />
+      <View style={{ gap: sp.lg }}>
+        <View style={{ gap: sp.xs }}>
+          <Txt variant="h1">{mode === 'in' ? 'Welcome back' : 'Create your account'}</Txt>
+          <Txt variant="small" c={color.inkMuted}>
+            {mode === 'in'
+              ? 'Sign in to your student account.'
+              : 'Next, you will join your class with the code from your teacher.'}
+          </Txt>
+        </View>
+        <Tabs
+          options={[
+            { value: 'in', label: 'Sign in' },
+            { value: 'up', label: 'Create account' },
+          ]}
+          value={mode}
+          onChange={switchMode}
+          disabled={busy}
+        />
         {mode === 'up' ? (
           <Input
             label="Name"
@@ -93,7 +121,7 @@ export default function Login() {
           label="Email"
           value={email}
           onChangeText={setEmail}
-          placeholder="you@melda.africa"
+          placeholder="you@example.com"
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -105,14 +133,15 @@ export default function Login() {
           label="Password"
           value={password}
           onChangeText={setPassword}
-          placeholder={mode === 'up' ? 'at least 6 characters' : undefined}
+          placeholder={mode === 'up' ? 'At least 6 characters' : undefined}
           secureTextEntry
+          onSubmitEditing={submit}
           autoComplete={mode === 'up' ? 'new-password' : 'current-password'}
           textContentType={mode === 'up' ? 'newPassword' : 'password'}
           editable={!busy}
         />
         {error ? (
-          <Txt variant="small" c={color.struggle}>
+          <Txt variant="small" c={color.struggleInk}>
             {error}
           </Txt>
         ) : null}
@@ -120,18 +149,10 @@ export default function Login() {
           title={mode === 'in' ? 'Sign in' : 'Create account'}
           icon="next"
           loading={busy}
-          disabled={!email.trim() || !password || (mode === 'up' && !name.trim())}
+          disabled={!ready}
           onPress={submit}
         />
-        <Pressable onPress={switchMode} accessibilityRole="button">
-          <Txt variant="small" c={color.accent} w={weight.semibold}>
-            {mode === 'in' ? 'New here? Create an account' : 'Have an account? Sign in'}
-          </Txt>
-        </Pressable>
-      </Card>
-      <Txt variant="tiny" c={color.inkMuted} center>
-        Teachers plan and review in the MELDA teacher app.
-      </Txt>
-    </Screen>
+      </View>
+    </AuthLayout>
   );
 }
