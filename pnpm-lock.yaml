@@ -39,8 +39,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2
       melda-shared:
-        specifier: github:David3Emmanuel/melda-shared#v0.8.0
-        version: https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/6163543a19e2d2bcf725e1e95cf1ca6e5e429a2c(mathjax-full@3.2.2)(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.1(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0)
+        specifier: github:David3Emmanuel/melda-shared#v0.9.0
+        version: https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/f4981223d75488bc0ea0eef0661d16640558449e(mathjax-full@3.2.2)(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.1(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0)
       react:
         specifier: 19.1.0
         version: 19.1.0
@@ -2390,9 +2390,9 @@ packages:
   mdn-data@2.0.14:
     resolution: {integrity: sha512-dn6wd0uw5GsdswPFfsgMp5NSB0/aDe6fK94YJV/AJDYXL6HVLWBsxeq7js7Ad+mU2K9LAlwpk6kN2D5mwCPVow==}
 
-  melda-shared@https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/6163543a19e2d2bcf725e1e95cf1ca6e5e429a2c:
-    resolution: {tarball: https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/6163543a19e2d2bcf725e1e95cf1ca6e5e429a2c}
-    version: 0.8.0
+  melda-shared@https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/f4981223d75488bc0ea0eef0661d16640558449e:
+    resolution: {tarball: https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/f4981223d75488bc0ea0eef0661d16640558449e}
+    version: 0.9.0
     peerDependencies:
       mathjax-full: '>=3.2'
       react: '>=19'
@@ -6173,7 +6173,7 @@ snapshots:
 
   mdn-data@2.0.14: {}
 
-  melda-shared@https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/6163543a19e2d2bcf725e1e95cf1ca6e5e429a2c(mathjax-full@3.2.2)(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.1(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0):
+  melda-shared@https://codeload.github.com/David3Emmanuel/melda-shared/tar.gz/f4981223d75488bc0ea0eef0661d16640558449e(mathjax-full@3.2.2)(react-native-safe-area-context@5.6.2(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native-svg@15.12.1(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.7)(@types/react@19.2.18)(react@19.1.0))(react@19.1.0):
     optionalDependencies:
       mathjax-full: 3.2.2
       react: 19.1.0
