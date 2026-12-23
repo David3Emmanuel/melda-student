@@ -16,6 +16,8 @@ interface SessionState {
   token: string | null;
   user: AuthUser | null;
   currentClass: ClassCard | null;
+  // Every class this student has joined, so Home can offer a switcher.
+  classes: ClassCard[];
   // False until the first hydrate resolves, so the root layout can hold the UI
   // behind a splash rather than flash the login screen over a valid session.
   hydrated: boolean;
@@ -32,29 +34,40 @@ interface SessionState {
 // the app boots signed-out (acceptable - the token is re-obtainable by login).
 const STORAGE_KEY = 'melda-session-v1';
 
-const persist = (s: Pick<SessionState, 'token' | 'user' | 'currentClass'>) =>
+const persist = (s: Pick<SessionState, 'token' | 'user' | 'currentClass' | 'classes'>) =>
   AsyncStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify({ token: s.token, user: s.user, currentClass: s.currentClass }),
+    JSON.stringify({
+      token: s.token,
+      user: s.user,
+      currentClass: s.currentClass,
+      classes: s.classes,
+    }),
   );
 
 export const useSession = create<SessionState>((set, get) => ({
   token: null,
   user: null,
   currentClass: null,
+  classes: [],
   hydrated: false,
 
   hydrate: async () => {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const saved = JSON.parse(raw) as Pick<SessionState, 'token' | 'user' | 'currentClass'>;
+        const saved = JSON.parse(raw) as Pick<
+          SessionState,
+          'token' | 'user' | 'currentClass' | 'classes'
+        >;
         if (saved.token) {
           setAuthToken(saved.token);
           set({
             token: saved.token,
             user: saved.user,
             currentClass: saved.currentClass,
+            // Sessions saved before the switcher existed hold only one class.
+            classes: saved.classes ?? (saved.currentClass ? [saved.currentClass] : []),
             hydrated: true,
           });
           return;
@@ -70,21 +83,23 @@ export const useSession = create<SessionState>((set, get) => ({
     setAuthToken(auth.token);
     const classes = await api.myClasses();
     const currentClass = classes[0] ?? null;
-    set({ token: auth.token, user: auth.user, currentClass });
-    await persist({ token: auth.token, user: auth.user, currentClass });
+    set({ token: auth.token, user: auth.user, currentClass, classes });
+    await persist({ token: auth.token, user: auth.user, currentClass, classes });
     return currentClass;
   },
 
   signOut: () => {
     setAuthToken(null);
-    set({ token: null, user: null, currentClass: null });
+    set({ token: null, user: null, currentClass: null, classes: [] });
     void AsyncStorage.removeItem(STORAGE_KEY);
   },
 
   setCurrentClass: (currentClass) => {
-    const { token, user } = get();
-    set({ currentClass });
-    if (token) void persist({ token, user, currentClass });
+    const { token, user, classes: known } = get();
+    // A class just joined is not in the list sign-in fetched, so add it.
+    const classes = known.some((c) => c.id === currentClass.id) ? known : [...known, currentClass];
+    set({ currentClass, classes });
+    if (token) void persist({ token, user, currentClass, classes });
   },
 }));
 

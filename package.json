@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "check:client": "tsx src/api/client.check.ts",
     "check:history": "tsx src/state/askHistory.check.ts",
-    "check": "pnpm check:client && pnpm check:history",
+    "check:reviews": "tsx src/sortReviews.check.ts",
+    "check:plaintext": "tsx src/plainText.check.ts",
+    "check": "pnpm check:client && pnpm check:history && pnpm check:reviews && pnpm check:plaintext",
     "format": "prettier --write ."
   },
   "dependencies": {

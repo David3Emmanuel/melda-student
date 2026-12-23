@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { StackActions } from '@react-navigation/native';
 import { Icon, type IconName } from 'melda-shared/ui/components';
 import { color, sp } from 'melda-shared/ui/tokens';
+import { useSession } from '../../../src/state/store';
 
 const tabIcon =
   (name: IconName) =>
@@ -26,8 +27,11 @@ const popToHome = ({
 // guarded by the parent stack, so no token check is repeated here. Detail screens
 // (lesson, quiz) live in the parent stack and push ABOVE this bar.
 export default function StudentTabs() {
+  const classId = useSession((s) => s.currentClass?.id);
   return (
+    // Keyed by class so switching never leaves the other class's work on screen.
     <Tabs
+      key={classId}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: color.accent,

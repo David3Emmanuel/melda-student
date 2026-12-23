@@ -2,6 +2,10 @@ import { Redirect, Stack } from 'expo-router';
 import { useSession } from '../../src/state/store';
 import { color, weight } from 'melda-shared/ui/tokens';
 
+// A lesson or quiz opened directly (a link, a refresh) still gets Home beneath it,
+// so its header has a back button.
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
 // The student EXPERIENCE stack. Guards the whole surface: no token -> back to the
 // login screen. The (tabs) group (Home / Saved) owns its own tab-bar chrome, so it
 // hides this header; the pushed detail screens (lesson, quiz) sit ABOVE the bar and

@@ -1,4 +1,4 @@
-// First-run for a student with no class yet: enter the invite code their teacher
+// A student's first run, or "Join another class" from Home: enter the invite code their teacher
 // shared (POST /classes/join). On success the student lands on Home in that class.
 //
 // Production is seeded with nothing, so this is how a student gets enrolled in a
@@ -15,6 +15,7 @@ export default function JoinClass() {
   const router = useRouter();
   const token = useSession((s) => s.token);
   const setCurrentClass = useSession((s) => s.setCurrentClass);
+  const hasClass = useSession((s) => s.currentClass !== null);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,10 @@ export default function JoinClass() {
   };
 
   return (
-    <Screen title="Join your class" subtitle="Enter the code your teacher shared">
+    <Screen
+      title={hasClass ? 'Join another class' : 'Join your class'}
+      subtitle="Enter the code your teacher shared"
+    >
       <Card style={{ gap: sp.md }}>
         <Txt variant="h3">Class code</Txt>
         <Input
@@ -61,6 +65,14 @@ export default function JoinClass() {
           disabled={!code.trim()}
           onPress={submit}
         />
+        {hasClass ? (
+          <Button
+            title="Cancel"
+            variant="ghost"
+            disabled={busy}
+            onPress={() => router.replace('/(student)')}
+          />
+        ) : null}
       </Card>
     </Screen>
   );

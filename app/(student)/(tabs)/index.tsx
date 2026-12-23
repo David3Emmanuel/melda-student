@@ -7,7 +7,9 @@
 import { useRouter } from 'expo-router';
 import { api } from '../../../src/api/client';
 import { useApi } from '../../../src/api/useApi';
+import { ClassSwitcher } from '../../../src/components/ClassSwitcher';
 import { LessonCard } from '../../../src/components/LessonCard';
+import { sortReviews } from '../../../src/sortReviews';
 import { useSession } from '../../../src/state/store';
 import {
   Badge,
@@ -43,6 +45,7 @@ export default function StudentHome() {
 
   return (
     <Screen title={`Hi, ${firstName}`} subtitle={className} right={right} onRefresh={reload}>
+      <ClassSwitcher />
       {loading && !data ? <Loading /> : null}
 
       {error && !data ? (
@@ -64,54 +67,51 @@ export default function StudentHome() {
               art="reviews"
             />
           ) : (
-            // Most urgent first: a due-today or overdue review leads (earliest
-            // dueAt sorts to the top), so a closed review never buries a live one.
-            [...data.assignments]
-              .sort((a, b) => Date.parse(a.assignment.dueAt) - Date.parse(b.assignment.dueAt))
-              .map(({ assignment, submitted, scorePct }) => {
-                const due = dueLabel(assignment.dueAt);
-                return (
-                  <Card
-                    key={assignment.id}
-                    onPress={() => router.push(`/(student)/quiz/${assignment.id}`)}
-                  >
-                    <Row style={{ justifyContent: 'space-between' }}>
-                      <Badge
-                        label={submitted ? 'Submitted' : 'To do'}
-                        tone={submitted ? 'ok' : 'warn'}
-                        dot
-                      />
-                      {submitted && scorePct !== null ? (
-                        <Txt variant="tiny" c={color.inkMuted}>
-                          Scored {scorePct}%
-                        </Txt>
-                      ) : null}
-                    </Row>
-                    <Txt variant="h3" style={{ marginTop: sp.sm }}>
-                      {assignment.title}
-                    </Txt>
-                    <Row style={{ justifyContent: 'space-between', marginTop: 2 }}>
-                      <Txt variant="small" c={color.inkMuted}>
-                        {assignment.questions.length} questions
+            sortReviews(data.assignments).map(({ assignment, submitted, scorePct }) => {
+              const due = dueLabel(assignment.dueAt);
+              return (
+                <Card
+                  key={assignment.id}
+                  onPress={() => router.push(`/(student)/quiz/${assignment.id}`)}
+                >
+                  <Row style={{ justifyContent: 'space-between' }}>
+                    <Badge
+                      label={submitted ? 'Submitted' : 'To do'}
+                      tone={submitted ? 'ok' : 'warn'}
+                      dot
+                    />
+                    {submitted && scorePct !== null ? (
+                      <Txt variant="tiny" c={color.inkMuted}>
+                        Scored {scorePct}%
                       </Txt>
-                      {due.text ? (
-                        <Txt variant="small" w={weight.semibold} c={toneStyle(due.tone).fg}>
-                          {due.text}
-                        </Txt>
-                      ) : null}
-                    </Row>
-                    {/* The card itself is the control (a Pressable): one target,
+                    ) : null}
+                  </Row>
+                  <Txt variant="h3" style={{ marginTop: sp.sm }}>
+                    {assignment.title}
+                  </Txt>
+                  <Row style={{ justifyContent: 'space-between', marginTop: 2 }}>
+                    <Txt variant="small" c={color.inkMuted}>
+                      {assignment.questions.length} questions
+                    </Txt>
+                    {/* Handed in means the deadline no longer matters. */}
+                    {due.text && !(submitted && due.closed) ? (
+                      <Txt variant="small" w={weight.semibold} c={toneStyle(due.tone).fg}>
+                        {due.text}
+                      </Txt>
+                    ) : null}
+                  </Row>
+                  {/* The card itself is the control (a Pressable): one target,
                         no nested <button>, one keyboard focus stop. The label
                         keeps the affordance visible. */}
-                    <Row gap={sp.xs} style={{ marginTop: sp.md }}>
-                      <Txt variant="small" w={weight.semibold} c={color.accent}>
-                        {submitted ? 'Retake the review' : 'Start the review'}
-                      </Txt>
-                      <Icon name="next" size={14} color={color.accent} />
-                    </Row>
-                  </Card>
-                );
-              })
+                  <Row gap={sp.xs} style={{ marginTop: sp.md }}>
+                    <Txt variant="small" w={weight.semibold} c={color.accent}>
+                      {submitted ? 'Retake the review' : 'Start the review'}
+                    </Txt>
+                    <Icon name="next" size={14} color={color.accent} />
+                  </Row>
+                </Card>
+              );
+            })
           )}
 
           <Txt variant="h3" style={{ marginTop: sp.sm }}>
